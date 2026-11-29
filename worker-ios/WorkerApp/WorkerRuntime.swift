@@ -28,6 +28,7 @@ final class WorkerRuntime: ObservableObject {
         detailText = "\(caps)\nfree=\(disk)"
         if let failure = check.failure {
             statusText = "自检未通过：\(failure.code.rawValue)"
+            if let hint = failure.detail { detailText = "\(detailText)\n\(hint)" }
         } else if !isRunning {
             statusText = "自检通过，未启动"
         }

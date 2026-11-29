@@ -48,11 +48,7 @@ public enum WorkerSelfCheck {
         let osOK = ProcessInfo.processInfo.isOperatingSystemAtLeast(
             OperatingSystemVersion(majorVersion: 15, minorVersion: 0, patchVersion: 0))
 
-        var free: Int64 = 0
-        if let container = fm.containerURL(forSecurityApplicationGroupIdentifier: WorkerConstants.appGroupIdentifier) {
-            free = (try? container.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
-                .volumeAvailableCapacityForImportantUsage ?? 0
-        }
+        let free = DiskSpace.freeBytes()
 
         let capabilities = [
             "app_group": appGroup,
@@ -63,7 +59,11 @@ public enum WorkerSelfCheck {
 
         let failure: WorkerError?
         if !appGroup {
-            failure = WorkerError(.appGroupUnavailable, message: "app group unavailable")
+            failure = WorkerError(
+                .appGroupUnavailable,
+                message: "app group unavailable",
+                detail: "签名需启用 App Group：\(WorkerConstants.appGroupIdentifier)"
+            )
         } else if !arm64 || !execMemory {
             failure = WorkerError(.deviceCapabilityMissing, message: "device capability missing")
         } else if !osOK {

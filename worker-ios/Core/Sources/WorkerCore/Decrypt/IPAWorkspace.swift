@@ -46,8 +46,7 @@ public final class IPAWorkspace: @unchecked Sendable {
     }
 
     public func freeDiskBytes() -> Int64? {
-        let values = try? root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-        return values?.volumeAvailableCapacityForImportantUsage
+        DiskSpace.freeBytes()
     }
 
     /// 解包前预留空间：默认为输入体积的 4 倍（解包 + 重打包 + 临时副本）。
@@ -83,5 +82,35 @@ public final class IPAWorkspace: @unchecked Sendable {
         guard !value.isEmpty, value.count <= 64, value != ".", value != ".." else { return false }
         let allowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-")
         return value.unicodeScalars.allSatisfy { allowed.contains($0) }
+    }
+}
+
+/// 剩余空间探测：App Group 不可用时回退到沙盒目录，避免误报 0 字节。
+public enum DiskSpace {
+    public static func freeBytes(fileManager: FileManager = .default) -> Int64 {
+        var candidates: [URL] = []
+        if let group = fileManager.containerURL(
+            forSecurityApplicationGroupIdentifier: WorkerConstants.appGroupIdentifier
+        ) {
+            candidates.append(group)
+        }
+        if let documents = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first {
+            candidates.append(documents)
+        }
+        candidates.append(fileManager.temporaryDirectory)
+
+        var best: Int64 = 0
+        for url in candidates {
+            let values = try? url.resourceValues(forKeys: [
+                .volumeAvailableCapacityForImportantUsageKey,
+                .volumeAvailableCapacityForOpportunisticUsageKey
+            ])
+            let important = values?.volumeAvailableCapacityForImportantUsage ?? 0
+            let opportunistic = values?.volumeAvailableCapacityForOpportunisticUsage ?? 0
+            let attributes = try? fileManager.attributesOfFileSystem(forPath: url.path)
+            let systemFree = (attributes?[.systemFreeSize] as? NSNumber)?.int64Value ?? 0
+            best = max(best, important, opportunistic, systemFree)
+        }
+        return best
     }
 }
