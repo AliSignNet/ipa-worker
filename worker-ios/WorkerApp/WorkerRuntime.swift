@@ -43,10 +43,26 @@ final class WorkerRuntime: ObservableObject {
                                         onStatus: { [weak self] status in
                 Task { @MainActor in self?.apply(status) }
             })
-            try agent.start()
             self.agent = agent
             isRunning = true
-            statusText = "已启动"
+            statusText = "启动中"
+            Task { [weak self] in
+                do {
+                    try await agent.start()
+                } catch let error as WorkerError {
+                    await MainActor.run {
+                        self?.statusText = "启动失败：\(error.code.rawValue)"
+                        self?.detailText = error.detail ?? error.message
+                        self?.isRunning = false
+                    }
+                } catch {
+                    await MainActor.run {
+                        self?.statusText = "启动失败"
+                        self?.detailText = error.localizedDescription
+                        self?.isRunning = false
+                    }
+                }
+            }
         } catch let error as WorkerError {
             statusText = "启动失败：\(error.code.rawValue)"
             detailText = error.detail ?? error.message
