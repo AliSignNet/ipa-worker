@@ -1,4 +1,4 @@
-name: iOS Build
+﻿name: iOS Build
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
         working-directory: worker-ios
         run: |
           xcodebuild \
-            -project IPAWorker.xcodeproj \
+            -project WorkerApp.xcodeproj \
             -scheme WorkerApp \
             -configuration Release \
             -sdk iphoneos \
