@@ -1,5 +1,6 @@
 # 参考源码与临时产物不进入仓库
 _reference/
+artifacts/
 
 # Xcode / SwiftPM
 .build/

@@ -38,9 +38,18 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
+      - name: 打包未签名 IPA
+        working-directory: worker-ios
+        run: |
+          rm -rf build/Payload build/IPAWorker-unsigned.ipa
+          mkdir -p build/Payload
+          cp -R build/Build/Products/Release-iphoneos/IPAWorker.app build/Payload/
+          cd build
+          zip -qry IPAWorker-unsigned.ipa Payload
+
       - name: 归档构建产物
         uses: actions/upload-artifact@v4
         with:
           name: IPAWorker-unsigned
-          path: worker-ios/build/Build/Products/Release-iphoneos/IPAWorker.app
-          if-no-files-found: warn
+          path: worker-ios/build/IPAWorker-unsigned.ipa
+          if-no-files-found: error
