@@ -1,4 +1,4 @@
-﻿name: iOS Build
+name: iOS Build
 
 on:
   push:
@@ -7,26 +7,24 @@ on:
   workflow_dispatch:
 
 jobs:
-  core-tests:
-    name: WorkerCore 单元测试
+  build:
+    name: 测试与构建
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: 运行 Swift 测试
+
+      - name: 运行 WorkerCore 单元测试
         working-directory: worker-ios/Core
         run: swift test
 
-  app-build:
-    name: WorkerApp 构建（不签名）
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
       - name: 安装 XcodeGen
         run: brew install xcodegen
+
       - name: 生成工程
         working-directory: worker-ios
         run: xcodegen generate
-      - name: 编译 iphoneos Release
+
+      - name: 编译 iphoneos Release（不签名）
         working-directory: worker-ios
         run: |
           xcodebuild \
@@ -39,6 +37,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
+
       - name: 归档构建产物
         uses: actions/upload-artifact@v4
         with:
