@@ -1,4 +1,4 @@
-name: iOS Build
+﻿name: iOS Build
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
 jobs:
   core-tests:
     name: WorkerCore 单元测试
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: 运行 Swift 测试
@@ -18,7 +18,7 @@ jobs:
 
   app-build:
     name: WorkerApp 构建（不签名）
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: 安装 XcodeGen
