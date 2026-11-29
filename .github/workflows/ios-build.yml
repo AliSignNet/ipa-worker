@@ -1,0 +1,47 @@
+name: iOS Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core-tests:
+    name: WorkerCore 单元测试
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: 运行 Swift 测试
+        working-directory: worker-ios/Core
+        run: swift test
+
+  app-build:
+    name: WorkerApp 构建（不签名）
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+      - name: 生成工程
+        working-directory: worker-ios
+        run: xcodegen generate
+      - name: 编译 iphoneos Release
+        working-directory: worker-ios
+        run: |
+          xcodebuild \
+            -project IPAWorker.xcodeproj \
+            -scheme WorkerApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: 归档构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: IPAWorker-unsigned
+          path: worker-ios/build/Build/Products/Release-iphoneos/IPAWorker.app
+          if-no-files-found: warn

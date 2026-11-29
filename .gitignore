@@ -1,0 +1,18 @@
+# 参考源码与临时产物不进入仓库
+_reference/
+
+# Xcode / SwiftPM
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+worker-ios/WorkerApp/Info.plist
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

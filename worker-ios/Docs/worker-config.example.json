@@ -1,0 +1,6 @@
+{
+  "apiBaseURL": "https://worker-api.example.com",
+  "enrollmentToken": "REPLACE_WITH_ONE_TIME_ENROLLMENT_TOKEN",
+  "allowsInsecureHTTP": false,
+  "ipaInputHosts": []
+}
